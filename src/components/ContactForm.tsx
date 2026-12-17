@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Loader2, ArrowRight } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { trackEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 const contactSchema = z.object({
   fullName: z
@@ -28,16 +29,12 @@ const contactSchema = z.object({
       const digitsOnly = val.replace(/[^0-9]/g, "");
       return digitsOnly.length >= 7 && digitsOnly.length <= 15;
     }, "Please provide a valid phone number (7 to 15 digits)"),
-  subject: z.enum(["General inquiry", "Partnership", "Support", "Other"], {
-    errorMap: () => ({ message: "Please select a subject" }),
-  }),
+  subject: z.enum(["General inquiry", "Partnership", "Support", "Other"], { message: "Please select a subject" }),
   message: z
     .string()
     .min(20, "Message must be at least 20 characters")
     .max(2000, "Message cannot exceed 2000 characters"),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the Privacy Policy to proceed" }),
-  }),
+  consent: z.literal(true, { message: "You must accept the Privacy Policy to proceed" }),
   honeypot: z.string().max(0, "Bot submission rejected"),
 });
 
@@ -46,11 +43,13 @@ type ContactFormData = z.infer<typeof contactSchema>;
 export function ContactForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ContactFormData>({
@@ -67,7 +66,7 @@ export function ContactForm() {
     },
   });
 
-  const messageValue = watch("message", "");
+  const messageValue = useWatch({ control, name: "message", defaultValue: "" });
 
   const onSubmit = async (data: ContactFormData) => {
     setServerError(null);
@@ -77,7 +76,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, turnstileToken }),
       });
 
       const json = await res.json();
@@ -88,6 +87,8 @@ export function ContactForm() {
 
       setIsSuccess(true);
       reset();
+      setTurnstileToken(null);
+      setTurnstileReset((value) => value + 1);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error. Your details have been preserved. Please try again.";
       setServerError(msg);
@@ -125,6 +126,7 @@ export function ContactForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+          <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
           {/* Honeypot hidden input */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="contact_hp">Leave this empty</label>

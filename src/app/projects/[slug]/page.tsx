@@ -7,9 +7,9 @@ import { projectsData, siteConfig } from "@/content/site";
 import { ArchitectureModalViewer } from "@/components/ArchitectureModalViewer";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateStaticParams() {
@@ -24,8 +24,9 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
   const project = projectsData.find(
-    (p) => p.slug === params.slug || p.aliases?.includes(params.slug)
+    (p) => p.slug === slug || p.aliases?.includes(slug)
   );
   if (!project) return {};
 
@@ -60,9 +61,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function ProjectDetailPage({ params }: PageProps) {
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { slug } = await params;
   const currentIndex = projectsData.findIndex(
-    (p) => p.slug === params.slug || p.aliases?.includes(params.slug)
+    (p) => p.slug === slug || p.aliases?.includes(slug)
   );
   if (currentIndex === -1) {
     notFound();

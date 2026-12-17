@@ -12,9 +12,9 @@ import {
 import { siteConfig, insightsArticles } from "@/content/site";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateStaticParams() {
@@ -24,7 +24,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const article = insightsArticles.find((a) => a.slug === params.slug);
+  const { slug } = await params;
+  const article = insightsArticles.find((a) => a.slug === slug);
   if (!article) return {};
 
   const seoTitle = `${article.title} | NEXVORA Technical Insights`;
@@ -62,8 +63,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default function InsightArticlePage({ params }: PageProps) {
-  const article = insightsArticles.find((a) => a.slug === params.slug);
+export default async function InsightArticlePage({ params }: PageProps) {
+  const { slug } = await params;
+  const article = insightsArticles.find((a) => a.slug === slug);
   if (!article) notFound();
 
   const jsonLd = {

@@ -48,12 +48,6 @@ export function Header() {
     };
   }, [mobileMenuOpen]);
 
-  // Close menus on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setServicesDropdownOpen(false);
-  }, [pathname]);
-
   // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -167,7 +161,7 @@ export function Header() {
               >
                 <div className="px-3 py-2 border-b border-navy-800 mb-2 flex items-center justify-between">
                   <span className="text-[11px] font-mono font-semibold text-cyan-400 uppercase tracking-wider">
-                    Engineering Divisions
+                    Our Services
                   </span>
                   <Link
                     href="/services"
@@ -217,6 +211,30 @@ export function Header() {
           </Link>
 
           <Link
+            href="/industries"
+            className={`px-3.5 py-2 text-sm font-medium transition-colors relative rounded-md text-white/90 hover:text-white ${
+              pathname.startsWith("/industries") ? "text-white" : ""
+            }`}
+          >
+            Industries
+            {pathname.startsWith("/industries") && (
+              <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-cyan-400 rounded-full" />
+            )}
+          </Link>
+
+          <Link
+            href="/demos"
+            className={`px-3.5 py-2 text-sm font-medium transition-colors relative rounded-md text-white/90 hover:text-white ${
+              pathname === "/demos" ? "text-white" : ""
+            }`}
+          >
+            Demos
+            {pathname === "/demos" && (
+              <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-cyan-400 rounded-full" />
+            )}
+          </Link>
+
+          <Link
             href="/technologies"
             className={`px-3.5 py-2 text-sm font-medium transition-colors relative rounded-md text-white/90 hover:text-white ${
               pathname === "/technologies" ? "text-white" : ""
@@ -256,11 +274,11 @@ export function Header() {
         {/* Primary Desktop CTA */}
         <div className="hidden lg:flex items-center gap-4">
           <Link
-            href="/start-a-project"
+            href="/booking"
             onClick={() => trackEvent("cta_click", { location: "header_desktop" })}
             className="inline-flex items-center justify-center h-12 px-6 rounded-btn font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950"
           >
-            Start a Project
+            Book a Free Consultation
           </Link>
         </div>
 
@@ -364,6 +382,22 @@ export function Header() {
             </Link>
 
             <Link
+              href="/industries"
+              className="block py-2 text-lg font-semibold text-white border-b border-navy-700/50"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Industries
+            </Link>
+
+            <Link
+              href="/demos"
+              className="block py-2 text-lg font-semibold text-white border-b border-navy-700/50"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Live Demos
+            </Link>
+
+            <Link
               href="/technologies"
               className="block py-2 text-lg font-semibold text-white border-b border-navy-700/50"
               onClick={() => setMobileMenuOpen(false)}
@@ -407,14 +441,14 @@ export function Header() {
           {/* Pinned Start a Project CTA at bottom of overlay */}
           <div className="p-6 border-t border-navy-700 bg-navy-900">
             <Link
-              href="/start-a-project"
+              href="/booking"
               onClick={() => {
                 setMobileMenuOpen(false);
                 trackEvent("cta_click", { location: "header_mobile_overlay" });
               }}
               className="w-full h-12 flex items-center justify-center font-semibold text-base bg-blue-600 hover:bg-blue-700 text-white rounded-btn shadow transition-colors"
             >
-              Start a Project
+              Book a Free Consultation
             </Link>
           </div>
         </div>

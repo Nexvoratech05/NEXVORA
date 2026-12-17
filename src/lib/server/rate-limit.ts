@@ -1,8 +1,14 @@
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 interface RateLimitRecord {
   count: number;
   resetTime: number;
+}
+
+export type TrustedProxyProvider = "cloudflare" | "vercel" | "reverse-proxy";
+
+function isTrustedProxyProvider(value: string | undefined): value is TrustedProxyProvider {
+  return value === "cloudflare" || value === "vercel" || value === "reverse-proxy";
 }
 
 // In-memory fallback ONLY for local development (NODE_ENV !== "production")
@@ -34,38 +40,29 @@ export function isValidIp(ip: string): boolean {
  * will rate-limit the fake IP while allowing the attacker to bypass limits arbitrarily.
  *
  * Defense strategy:
- * 1. Prioritize trusted gateway-injected headers that are stripped/overwritten by the CDN:
- *    - `cf-connecting-ip` (Cloudflare edge proxy guarantees this cannot be forged by client)
- *    - `x-real-ip` (standard reverse proxy edge header)
- *    - `x-vercel-ip` / `req.ip` (Vercel edge socket IP)
- * 2. When inspecting `x-forwarded-for`, sanitize all candidate IPs and select the trusted
- *    edge address rather than raw untrusted input.
+ * Only headers from the explicitly configured deployment proxy are trusted. This prevents a
+ * direct request from selecting its own rate-limit bucket by supplying forwarding headers.
+ * For `reverse-proxy`, the proxy must strip inbound `X-Real-IP` and `X-Forwarded-For` values
+ * before adding its own values. Without that deployment guarantee, leave the setting unset.
  */
-export function getClientIp(req: NextRequest): string {
-  // 1. Cloudflare edge-injected header (tamper-proof when behind Cloudflare)
-  const cfConnectingIp = req.headers.get("cf-connecting-ip")?.trim();
-  if (cfConnectingIp && isValidIp(cfConnectingIp)) {
-    return cfConnectingIp;
-  }
+export function getClientIp(
+  req: NextRequest,
+  configuredProxy = process.env.NEXVORA_TRUSTED_PROXY
+): string {
+  const provider = isTrustedProxyProvider(configuredProxy) ? configuredProxy : undefined;
+  if (!provider) return "127.0.0.1";
 
-  // 2. Vercel edge-injected real IP
-  const vercelIp = req.headers.get("x-vercel-ip")?.trim();
-  if (vercelIp && isValidIp(vercelIp)) {
-    return vercelIp;
-  }
+  const trustedHeader =
+    provider === "cloudflare"
+      ? req.headers.get("cf-connecting-ip")
+      : provider === "vercel"
+        ? req.headers.get("x-vercel-ip")
+        : req.headers.get("x-real-ip");
+  const candidate = trustedHeader?.trim();
+  if (candidate && isValidIp(candidate)) return candidate;
 
-  // 3. Reverse-proxy overwritten X-Real-IP
-  const xRealIp = req.headers.get("x-real-ip")?.trim();
-  if (xRealIp && isValidIp(xRealIp)) {
-    return xRealIp;
-  }
+  if (provider !== "reverse-proxy") return "127.0.0.1";
 
-  // 4. Next.js socket-level IP property
-  if (req.ip && isValidIp(req.ip.trim())) {
-    return req.ip.trim();
-  }
-
-  // 5. X-Forwarded-For fallback with sanitization
   const xForwardedFor = req.headers.get("x-forwarded-for");
   if (xForwardedFor) {
     const segments = xForwardedFor.split(",").map((s) => s.trim()).filter(Boolean);
@@ -111,6 +108,15 @@ export async function checkRateLimit(
   const sanitizedIp = isValidIp(ip) ? ip : "unknown-ip";
   const key = `ratelimit:${sanitizedIp}`;
 
+  if ((!redisUrl || !redisToken) && process.env.NODE_ENV === "production") {
+    console.error("[Rate Limit Error] Persistent Redis/KV configuration is required in production.");
+    return {
+      success: false,
+      remaining: 0,
+      error: "Submission protection is temporarily unavailable. Please try again later.",
+    };
+  }
+
   // 1. Check if Redis / Vercel KV is configured
   if (redisUrl && redisToken) {
     try {
@@ -141,13 +147,15 @@ export async function checkRateLimit(
         console.error("[Rate Limit Warning] Redis REST returned non-OK:", res.status, errText);
       }
     } catch (err) {
-      console.error("[Rate Limit Warning] Redis connection failed, falling back to local instance tracker:", err);
+      console.error("[Rate Limit Warning] Redis connection failed:", err);
+      if (process.env.NODE_ENV === "production") {
+        return {
+          success: false,
+          remaining: 0,
+          error: "Submission protection is temporarily unavailable. Please try again later.",
+        };
+      }
     }
-  } else if (process.env.NODE_ENV === "production") {
-    console.warn(
-      "[Security Audit Notice] Distributed rate limiting is running in local instance fallback mode. " +
-      "Configure UPSTASH_REDIS_REST_URL or KV_REST_API_URL in production to coordinate rate limits across multiple serverless instances."
-    );
   }
 
   // 2. In-memory rate limiting fallback (per-instance tracking)

@@ -1,31 +1,24 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Shield } from "lucide-react";
 
 export function ConsentBanner() {
-  const [mounted, setMounted] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const visible = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("nexvora-cookie-consent", notify);
+      return () => window.removeEventListener("nexvora-cookie-consent", notify);
+    },
+    () => !localStorage.getItem("nexvora_cookie_consent"),
+    () => false
+  );
 
-  useEffect(() => {
-    setMounted(true);
-    const existing = localStorage.getItem("nexvora_cookie_consent");
-    if (!existing) {
-      setVisible(true);
-    }
-  }, []);
+  if (!visible) return null;
 
-  if (!mounted || !visible) return null;
-
-  const accept = () => {
-    localStorage.setItem("nexvora_cookie_consent", "accepted");
-    setVisible(false);
-  };
-
-  const decline = () => {
-    localStorage.setItem("nexvora_cookie_consent", "declined");
-    setVisible(false);
+  const saveConsent = (value: "accepted" | "declined") => {
+    localStorage.setItem("nexvora_cookie_consent", value);
+    window.dispatchEvent(new Event("nexvora-cookie-consent"));
   };
 
   return (
@@ -44,13 +37,13 @@ export function ConsentBanner() {
           </p>
           <div className="flex items-center gap-2 pt-1">
             <button
-              onClick={accept}
+              onClick={() => saveConsent("accepted")}
               className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-btn text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               Accept
             </button>
             <button
-              onClick={decline}
+              onClick={() => saveConsent("declined")}
               className="px-3 py-1.5 border border-navy-700 hover:bg-navy-700/60 text-gray-300 rounded-btn text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               Decline Non-Essential

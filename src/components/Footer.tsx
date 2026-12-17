@@ -107,7 +107,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/technologies" className="hover:text-cyan-400 transition-colors">
-                  Technology Ecosystem
+                  Technologies We Work With
                 </Link>
               </li>
               <li>

@@ -32,9 +32,7 @@ const contactSchema = z.object({
     .string()
     .min(20, "Message must be at least 20 characters")
     .max(2000, "Message cannot exceed 2000 characters"),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the privacy policy" }),
-  }),
+  consent: z.literal(true, { message: "You must accept the privacy policy" }),
   honeypot: z.string().max(0, "Bot submission rejected"),
   turnstileToken: z.string().optional(),
 });

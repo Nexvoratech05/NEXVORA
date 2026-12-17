@@ -19,9 +19,9 @@ import { services, projectsData, siteConfig } from "@/content/site";
 import { ServiceViewTracker } from "@/components/ServiceViewTracker";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export async function generateStaticParams() {
@@ -45,8 +45,9 @@ const divisionKeywordTitles: Record<string, string> = {
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
   const service = services.find(
-    (s) => s.slug === params.slug || s.aliases?.includes(params.slug)
+    (s) => s.slug === slug || s.aliases?.includes(slug)
   );
   if (!service) return {};
 
@@ -90,9 +91,10 @@ const iconMap: Record<string, React.ReactNode> = {
   Layout: <Layout className="w-8 h-8 text-cyan-400" />,
 };
 
-export default function ServiceDetailPage({ params }: PageProps) {
+export default async function ServiceDetailPage({ params }: PageProps) {
+  const { slug } = await params;
   const service = services.find(
-    (s) => s.slug === params.slug || s.aliases?.includes(params.slug)
+    (s) => s.slug === slug || s.aliases?.includes(slug)
   );
   if (!service) {
     notFound();

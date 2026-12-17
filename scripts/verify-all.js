@@ -25,14 +25,14 @@ const appServerDir = path.join(__dirname, '../.next/server/app');
 const publicDir = path.join(__dirname, '../public');
 
 // TEST 1: Homepage loads and renders approved headline & metadata
-runTest('Homepage loads with Build Beyond Limits headline and JSON-LD schema', () => {
+runTest('Homepage loads with business-focused messaging and JSON-LD schema', () => {
   const htmlPath = path.join(appServerDir, 'index.html');
   assert(fs.existsSync(htmlPath), 'Homepage index.html must exist');
   const content = fs.readFileSync(htmlPath, 'utf8');
-  assert(content.includes('Build Beyond Limits.'), 'Headline Build Beyond Limits must exist');
-  assert(content.includes('Engineering Scalable Systems.') || content.includes('Engineering Scalable'), 'Sub-headline span must exist');
-  assert(content.includes('Start a Project'), 'Primary CTA must exist');
-  assert(content.includes('Explore Architecture Case Studies') || content.includes('case-studies'), 'Secondary CTA must exist');
+  assert(content.includes('Custom Software, AI and Data Solutions'), 'Business-focused headline must exist');
+  assert(content.includes('for Growing Businesses.'), 'Business-focused headline continuation must exist');
+  assert(content.includes('Book a Free Consultation'), 'Primary consultation CTA must exist');
+  assert(content.includes('Explore Our Projects'), 'Secondary project CTA must exist');
   assert(content.includes('application/ld+json'), 'Organization JSON-LD must exist');
 });
 
@@ -43,6 +43,10 @@ runTest('All primary navigation routes exist as generated pages', () => {
     'team.html',
     'services.html',
     'projects.html',
+    'demos.html',
+    'industries.html',
+    'booking.html',
+    'roi-calculator.html',
     'technologies.html',
     'insights.html',
     'contact.html',
@@ -53,6 +57,27 @@ runTest('All primary navigation routes exist as generated pages', () => {
   for (const r of routes) {
     const full = path.join(appServerDir, r);
     assert(fs.existsSync(full), `Route ${r} must exist`);
+  }
+});
+
+runTest('Consultation booking and ROI calculator pages are generated', () => {
+  const booking = fs.readFileSync(path.join(appServerDir, 'booking.html'), 'utf8');
+  assert(booking.includes('Book a Free Consultation'), 'Booking heading must exist');
+  const roi = fs.readFileSync(path.join(appServerDir, 'roi-calculator.html'), 'utf8');
+  assert(roi.includes('Illustrative ROI Calculator'), 'ROI heading must exist');
+  assert(roi.includes('illustrative estimate'), 'ROI disclosure must exist');
+});
+
+runTest('Demo centre and industry landing pages are generated', () => {
+  const demo = path.join(appServerDir, 'demos.html');
+  assert(fs.existsSync(demo), 'Demo centre page must exist');
+  const demoContent = fs.readFileSync(demo, 'utf8');
+  assert(demoContent.includes('Interactive Demonstration Centre'), 'Demo centre heading must exist');
+  assert(demoContent.includes('Synthetic demonstration data'), 'Demo data disclosure must exist');
+
+  const industries = ['bpo', 'hr', 'retail', 'healthcare', 'manufacturing', 'education', 'ecommerce', 'agriculture'];
+  for (const industry of industries) {
+    assert(fs.existsSync(path.join(appServerDir, 'industries', `${industry}.html`)), `Industry page for ${industry} must exist`);
   }
 });
 

@@ -23,6 +23,10 @@ Official corporate web application built strictly to the specifications of the *
 
 ## Getting Started
 
+## Documentation
+
+Project documentation is in [`docs/`](docs/), including setup, architecture, testing, deployment, SEO, analytics, production readiness, and missing business assets.
+
 ### 1. Installation
 
 Ensure Node.js 18+ is installed.

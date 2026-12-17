@@ -37,9 +37,7 @@ const quoteSchema = z.object({
   company: z.string().optional(),
   country: z.string().min(2, "Country is required"),
   contactMethod: z.enum(["Email", "WhatsApp", "Video Call"]),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the privacy policy" }),
-  }),
+  consent: z.literal(true, { message: "You must accept the privacy policy" }),
   honeypot: z.string().max(0, "Bot submission rejected"),
   turnstileToken: z.string().optional(),
 });

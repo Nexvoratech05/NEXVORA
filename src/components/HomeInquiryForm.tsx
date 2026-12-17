@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
 import { CheckCircle2, AlertCircle, Loader2, ArrowRight, MessageCircle } from "lucide-react";
 import { siteConfig } from "@/content/site";
 import { trackEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 const inquirySchema = z.object({
   fullName: z
@@ -33,9 +34,7 @@ const inquirySchema = z.object({
     .string()
     .min(20, "Project summary must be at least 20 characters")
     .max(2000, "Project summary cannot exceed 2000 characters"),
-  consent: z.literal(true, {
-    errorMap: () => ({ message: "You must accept the privacy policy to proceed" }),
-  }),
+  consent: z.literal(true, { message: "You must accept the privacy policy to proceed" }),
   honeypot: z.string().max(0, "Invalid submission"),
 });
 
@@ -44,11 +43,13 @@ type InquiryFormData = z.infer<typeof inquirySchema>;
 export function HomeInquiryForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<InquiryFormData>({
@@ -65,7 +66,7 @@ export function HomeInquiryForm() {
     },
   });
 
-  const messageValue = watch("message", "");
+  const messageValue = useWatch({ control, name: "message", defaultValue: "" });
 
   const onSubmit = async (data: InquiryFormData) => {
     setServerError(null);
@@ -80,7 +81,7 @@ export function HomeInquiryForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, turnstileToken }),
       });
 
       const json = await res.json();
@@ -91,6 +92,8 @@ export function HomeInquiryForm() {
 
       setIsSuccess(true);
       reset();
+      setTurnstileToken(null);
+      setTurnstileReset((value) => value + 1);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Network error. Please try again or message our team directly.";
       setServerError(msg);
@@ -154,6 +157,7 @@ export function HomeInquiryForm() {
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
           {/* Honeypot hidden input */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="hp_home">Leave this blank</label>

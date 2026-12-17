@@ -178,14 +178,14 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight font-heading leading-[1.08] text-white">
-                Build Beyond Limits.{" "}
+                Custom Software, AI and Data Solutions
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-cyan-300 block mt-1">
-                  Engineering Scalable Systems.
+                  for Growing Businesses.
                 </span>
               </h1>
 
               <p className="text-lg sm:text-xl text-gray-300 max-w-xl font-normal leading-relaxed">
-                {siteConfig.description}
+                We help businesses automate manual work, organise their data, and build reliable software. Work directly with our founding engineers from the first conversation to deployment.
               </p>
 
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
@@ -193,16 +193,16 @@ export default function HomePage() {
                   href="/start-a-project"
                   className="h-12 px-7 rounded-btn font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/25 flex items-center justify-center gap-2 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  <span>Start a Project</span>
+                  <span>Book a Free Consultation</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
-                <a
-                  href="#case-studies"
+                <Link
+                  href="/projects"
                   className="h-12 px-7 rounded-btn font-medium text-sm border border-navy-700 hover:bg-navy-800/60 text-white flex items-center justify-center gap-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 >
-                  <span>Explore Architecture Case Studies</span>
-                </a>
+                  <span>Explore Our Projects</span>
+                </Link>
               </div>
 
               {/* Direct Trust Indicators */}
@@ -212,8 +212,8 @@ export default function HomePage() {
                   <span>Direct Engineering Access</span>
                 </div>
                 <div>
-                  <span className="text-white block font-sans font-semibold text-sm">Zero Fabrication</span>
-                  <span>Verified Credentials</span>
+                  <span className="text-white block font-sans font-semibold text-sm">Clear Communication</span>
+                  <span>Verified Credentials &amp; Scope</span>
                 </div>
                 <div>
                   <span className="text-white block font-sans font-semibold text-sm">Documented IP</span>
@@ -294,9 +294,9 @@ export default function HomePage() {
         <div className="max-w-container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
             <div className="space-y-3 max-w-2xl">
-              <span className="eyebrow text-blue-600">Six Core Divisions</span>
+              <span className="eyebrow text-blue-600">What We Do</span>
               <h2 className="text-3xl sm:text-4xl font-bold font-heading text-navy-950">
-                Specialized Engineering Divisions
+                Services Built Around Your Business
               </h2>
               <p className="text-base text-gray-600">
                 Organized into six specialized engineering divisions led directly by senior practitioners.
@@ -388,14 +388,14 @@ export default function HomePage() {
                       href={`/services/${svc.slug}`}
                       className="text-xs sm:text-sm font-semibold text-blue-600 group-hover:text-blue-700 inline-flex items-center gap-1.5 transition-colors"
                     >
-                      <span>Full Division Scope</span>
+                      <span>Explore Service</span>
                       <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
                     </Link>
                     <Link
                       href={`/start-a-project?service=${svc.slug}`}
                       className="text-xs font-medium text-gray-400 hover:text-navy-950 underline"
                     >
-                      Inquire
+                      Discuss Your Project
                     </Link>
                   </div>
                 </div>
@@ -501,7 +501,7 @@ export default function HomePage() {
             <div className="space-y-3 max-w-2xl">
               <span className="eyebrow text-blue-600">Enterprise Toolchain</span>
               <h2 className="text-3xl sm:text-4xl font-bold font-heading text-navy-950">
-                Technology Ecosystem &amp; Cloud Toolchain
+                Technologies We Work With
               </h2>
               <p className="text-base text-gray-600 leading-relaxed">
                 We engineer systems with battle-tested distributed data platforms, modern cloud runtimes, and type-safe software frameworks.
@@ -671,8 +671,8 @@ export default function HomePage() {
                       ))}
                     </div>
 
-                    <div className="pt-2 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-3">
+                    <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
+                      <div className="flex flex-wrap items-center gap-3 min-w-0">
                         {founder.portfolioUrl ? (
                           <a
                             href={founder.portfolioUrl}
@@ -708,7 +708,7 @@ export default function HomePage() {
                         ) : null}
                       </div>
 
-                      <Link href="/team" className="text-blue-600 font-semibold hover:underline">
+                      <Link href="/team" className="self-start sm:self-auto text-blue-600 font-semibold hover:underline">
                         Full Credentials →
                       </Link>
                     </div>
@@ -783,7 +783,7 @@ export default function HomePage() {
           <div className="text-center mb-16 space-y-3">
             <span className="eyebrow text-blue-600">Client Trust &amp; Governance</span>
             <h2 className="text-3xl sm:text-4xl font-bold font-heading text-navy-950">
-              Frequently Asked Questions &amp; Risk Reversal
+              Frequently Asked Questions
             </h2>
             <p className="text-base text-gray-600">
               Clear answers regarding project-specific IP ownership terms, mutual NDA availability upon request, time zone overlap, and delivery standards.

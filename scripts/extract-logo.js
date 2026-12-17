@@ -4,7 +4,7 @@ const fs = require('fs');
 async function extractAuthenticLogo() {
   const img = sharp('e:/Own_Staetup/208590.jpg');
   const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
-  const w = info.width, h = info.height, ch = info.channels;
+  const w = info.width, ch = info.channels;
 
   // Bounding box with clean padding
   const minX = 278, maxX = 2122, minY = 635, maxY = 1153;

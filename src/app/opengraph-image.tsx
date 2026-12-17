@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const alt = "NEXVORA Technologies — Engineering Intelligence. Building What's Next.";
 export const size = {
   width: 1200,
@@ -85,7 +84,7 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", gap: "16px", maxWidth: "980px" }}>
           <div
             style={{
-              display: "inline-flex",
+              display: "flex",
               alignItems: "center",
               gap: "8px",
               backgroundColor: "rgba(0, 210, 255, 0.12)",
@@ -97,7 +96,7 @@ export default async function Image() {
               fontWeight: 700,
               letterSpacing: "0.15em",
               textTransform: "uppercase",
-              width: "fit-content",
+              width: "auto",
             }}
           >
             Engineering Intelligence. Building What&apos;s Next.

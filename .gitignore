@@ -42,3 +42,22 @@ yarn-error.log*
 # test reports
 *-report.json
 next-env.d.ts
+
+# Additional environment protection
+.env.*
+!.env.example
+
+# Generated test artifacts
+/artifacts/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Temporary backups
+*.bak
+*.backup
+*.pre-turnstile-backup
+
+# Python temporary files
+__pycache__/
+*.pyc

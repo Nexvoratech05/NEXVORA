@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProjectItem } from "@/content/site";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw, Search } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 
 interface ProjectFiltersProps {
@@ -18,6 +18,9 @@ export function ProjectFilters({ projects }: ProjectFiltersProps) {
 
   const currentService = searchParams.get("service") || "all";
   const currentIndustry = searchParams.get("industry") || "all";
+  const currentTechnology = searchParams.get("technology") || "all";
+  const currentClassification = searchParams.get("classification") || "all";
+  const currentQuery = searchParams.get("q") || "";
 
   // Derive unique services & industries from real project data
   const servicesList = useMemo(() => {
@@ -30,9 +33,12 @@ export function ProjectFilters({ projects }: ProjectFiltersProps) {
     return list;
   }, [projects]);
 
-  const setFilter = (type: "service" | "industry", val: string) => {
+  const technologiesList = useMemo(() => Array.from(new Set(projects.flatMap((project) => project.technologies))).sort(), [projects]);
+  const classificationsList = useMemo(() => Array.from(new Set(projects.map((project) => project.classification))), [projects]);
+
+  const setFilter = (type: "service" | "industry" | "technology" | "classification" | "q", val: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (val === "all") {
+    if (val === "all" || !val.trim()) {
       params.delete(type);
     } else {
       params.set(type, val);
@@ -49,14 +55,22 @@ export function ProjectFilters({ projects }: ProjectFiltersProps) {
     return projects.filter((p) => {
       const matchService = currentService === "all" || p.serviceSlug === currentService;
       const matchIndustry = currentIndustry === "all" || p.industry === currentIndustry;
-      return matchService && matchIndustry;
+      const matchTechnology = currentTechnology === "all" || p.technologies.includes(currentTechnology);
+      const matchClassification = currentClassification === "all" || p.classification === currentClassification;
+      const searchable = `${p.title} ${p.summary} ${p.industry} ${p.technologies.join(" ")}`.toLowerCase();
+      const matchQuery = !currentQuery || searchable.includes(currentQuery.toLowerCase());
+      return matchService && matchIndustry && matchTechnology && matchClassification && matchQuery;
     });
-  }, [projects, currentService, currentIndustry]);
+  }, [projects, currentService, currentIndustry, currentTechnology, currentClassification, currentQuery]);
 
   return (
     <div className="space-y-10">
       {/* Filters Bar */}
       <div className="bg-gray-50 border border-gray-200 rounded-2xl p-6 space-y-6">
+        <label className="block space-y-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-navy-950 font-heading block">Search projects</span>
+          <span className="relative block max-w-xl"><Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" /><input value={currentQuery} onChange={(event) => setFilter("q", event.target.value)} placeholder="Search by project, industry, or technology" className="w-full min-h-11 rounded-lg border border-gray-300 bg-white pl-10 pr-3 text-sm text-navy-950" /></span>
+        </label>
         {/* Service Filters */}
         <div className="space-y-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-navy-950 font-heading block">
@@ -93,6 +107,22 @@ export function ProjectFilters({ projects }: ProjectFiltersProps) {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-gray-200/60">
+          <span className="text-xs font-semibold uppercase tracking-wider text-navy-950 font-heading block">Filter by technology</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Technology Filter Chips">
+            <button onClick={() => setFilter("technology", "all")} aria-pressed={currentTechnology === "all"} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${currentTechnology === "all" ? "bg-navy-950 text-white shadow-sm" : "bg-white text-gray-700 border border-gray-200 hover:border-gray-400"}`}>All Technologies</button>
+            {technologiesList.map((technology) => <button key={technology} onClick={() => setFilter("technology", technology)} aria-pressed={currentTechnology === technology} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${currentTechnology === technology ? "bg-navy-950 text-white shadow-sm" : "bg-white text-gray-700 border border-gray-200 hover:border-gray-400"}`}>{technology}</button>)}
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-gray-200/60">
+          <span className="text-xs font-semibold uppercase tracking-wider text-navy-950 font-heading block">Filter by project classification</span>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Classification Filter Chips">
+            <button onClick={() => setFilter("classification", "all")} aria-pressed={currentClassification === "all"} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${currentClassification === "all" ? "bg-blue-600 text-white shadow-sm" : "bg-white text-gray-700 border border-gray-200 hover:border-gray-400"}`}>All Classifications</button>
+            {classificationsList.map((classification) => <button key={classification} onClick={() => setFilter("classification", classification)} aria-pressed={currentClassification === classification} className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${currentClassification === classification ? "bg-blue-600 text-white shadow-sm" : "bg-white text-gray-700 border border-gray-200 hover:border-gray-400"}`}>{classification}</button>)}
           </div>
         </div>
 
@@ -170,6 +200,7 @@ export function ProjectFilters({ projects }: ProjectFiltersProps) {
                     <span>·</span>
                     <span className="text-gray-400">{project.industry}</span>
                   </div>
+                  <span className="inline-flex rounded-full bg-gray-100 border border-gray-200 px-2 py-0.5 text-[10px] font-mono font-semibold text-gray-600">{project.classification}</span>
                   <h2 className="text-lg font-bold font-heading text-navy-950 group-hover:text-blue-600 transition-colors line-clamp-2">
                     {project.title}
                   </h2>

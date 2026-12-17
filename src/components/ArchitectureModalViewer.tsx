@@ -73,7 +73,7 @@ export function ArchitectureModalViewer({
             className="absolute bottom-3 right-3 bg-navy-900/90 hover:bg-blue-600 text-white p-2 rounded-lg border border-navy-700 hover:border-blue-500 transition-all shadow-lg flex items-center gap-1.5 text-xs font-mono"
           >
             <Maximize2 className="w-3.5 h-3.5 text-cyan-400 group-hover:text-white" />
-            <span className="hidden sm:inline">Inspect Blueprint</span>
+            <span className="hidden sm:inline">View Architecture</span>
           </button>
         </div>
       </div>

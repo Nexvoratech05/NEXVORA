@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { services } from "@/content/site";
 import { trackEvent } from "@/lib/analytics";
+import { TurnstileWidget } from "@/components/TurnstileWidget";
 
 interface QuoteFormData {
   services: string[];
@@ -54,33 +55,30 @@ export function MultiStepQuoteForm() {
   const preSelectedService = searchParams.get("service");
 
   const [step, setStep] = useState<number>(1);
-  const [formData, setFormData] = useState<QuoteFormData>(initialData);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const [formData, setFormData] = useState<QuoteFormData>(() => {
+    if (typeof window === "undefined") return initialData;
+
+    try {
+      const saved = sessionStorage.getItem("nexvora_quote_draft");
+      if (saved) return JSON.parse(saved) as QuoteFormData;
+
+      if (preSelectedService) {
+        const matched = services.find(
+          (service) => service.slug === preSelectedService || service.aliases?.includes(preSelectedService)
+        );
+        if (matched) return { ...initialData, services: [matched.title] };
+      }
+    } catch {
+      // Keep the empty form when browser storage is unavailable or invalid.
+    }
+
+    return initialData;
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
-
-  // Load from sessionStorage or pre-fill query service
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem("nexvora_quote_draft");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setFormData(parsed);
-      } else if (preSelectedService) {
-        const matched = services.find(
-          (s) => s.slug === preSelectedService || s.aliases?.includes(preSelectedService)
-        );
-        if (matched) {
-          setFormData((prev) => ({
-            ...prev,
-            services: [matched.title],
-          }));
-        }
-      }
-    } catch {
-      // fallback
-    }
-  }, [preSelectedService]);
 
   // Persist form state to sessionStorage
   const updateFormData = (updates: Partial<QuoteFormData>) => {
@@ -210,6 +208,7 @@ export function MultiStepQuoteForm() {
     try {
       const payload = {
         ...formData,
+        turnstileToken,
       };
 
       const res = await fetch("/api/quote", {
@@ -225,6 +224,8 @@ export function MultiStepQuoteForm() {
 
       // Clear session storage upon success
       sessionStorage.removeItem("nexvora_quote_draft");
+      setTurnstileToken(null);
+      setTurnstileReset((value) => value + 1);
 
       // Redirect to thank-you page
       router.push("/thank-you");
@@ -605,6 +606,7 @@ export function MultiStepQuoteForm() {
         {/* STEP 4: CONTACT DETAILS & REVIEW SUMMARY */}
         {step === 4 && (
           <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <TurnstileWidget onTokenChange={setTurnstileToken} resetSignal={turnstileReset} />
             <div>
               <h2 className="text-xl sm:text-2xl font-bold font-heading text-navy-950">
                 4. Contact Details &amp; Summary Review
